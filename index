@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кроссворд: Нитраты в сельхозпродукции</title>
+<style>
+  :root {
+    --bg: #F6F1E7;
+    --surface: #FFFFFF;
+    --tint: #EBE3D5;
+    --pine: #1F2D24;
+    --pine-soft: #2D4033;
+    --terracotta: #B84A39;
+    --terracotta-soft: #F3DDD8;
+    --ochre: #C68B2C;
+    --ochre-soft: #F5E8CE;
+    --sage: #3D6B4B;
+    --sage-soft: #DCECE0;
+    --ink: #1F241F;
+    --muted: #5A6055;
+    --border: #D5CBBA;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Calibri, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  header {
+    background: var(--pine);
+    color: #F6F1E7;
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .kicker {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #E3B05C;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-family: Georgia, Cambria, serif;
+    font-size: clamp(22px, 3.2vw, 30px);
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 14px;
+    color: #D7D2C6;
+  }
+
+  .stats {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: var(--pine-soft);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 14px;
+    text-align: center;
+    min-width: 82px;
+  }
+
+  .stat-pill .val {
+    font-family: Georgia, Cambria, serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #F6F1E7;
+    display: block;
+    line-height: 1.1;
+  }
+
+  .stat-pill .lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #C7C1B5;
+  }
+
+  .progress-wrap {
+    background: var(--tint);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--ochre), var(--terracotta));
+    transition: width 0.25s ease;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  button:hover { background: var(--tint); }
+  button:active { transform: translateY(1px); }
+
+  button.primary {
+    background: var(--terracotta);
+    color: #FFFFFF;
+    border-color: var(--terracotta);
+  }
+  button.primary:hover { background: #9F3E2F; }
+
+  button.secondary {
+    background: var(--pine);
+    color: #F6F1E7;
+    border-color: var(--pine);
+  }
+  button.secondary:hover { background: var(--pine-soft); }
+
+  .toast {
+    display: none;
+    background: var(--sage-soft);
+    color: #1F472B;
+    border: 1px solid #9EC7AA;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .toast.error {
+    background: var(--terracotta-soft);
+    color: #7B281B;
+    border-color: #E2AFA6;
+  }
+
+  .toast.show { display: block; }
+
+  .active-clue-bar {
+    background: var(--ochre-soft);
+    border-left: 4px solid var(--ochre);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .active-clue-bar strong {
+    color: #7A5211;
+    white-space: nowrap;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .board-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .grid {
+    display: grid;
+    gap: 3px;
+    margin: 0 auto;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .cell {
+    position: relative;
+    width: clamp(24px, 3.6vw, 40px);
+    height: clamp(24px, 3.6vw, 40px);
+    border-radius: 6px;
+    background: #EFE9DD;
+  }
+
+  .cell.empty {
+    background: transparent;
+  }
+
+  .cell.active-word {
+    background: var(--ochre-soft);
+  }
+
+  .cell.correct input {
+    background: var(--sage-soft);
+    border-color: var(--sage);
+    color: #1A4025;
+  }
+
+  .cell.wrong input {
+    background: var(--terracotta-soft);
+    border-color: var(--terracotta);
+    color: #822518;
+  }
+
+  .cell input {
+    width: 100%;
+    height: 100%;
+    border: 1.5px solid #B6AC9A;
+    border-radius: 6px;
+    background: #FFFFFF;
+    text-align: center;
+    font-family: Georgia, Cambria, serif;
+    font-size: clamp(13px, 1.8vw, 19px);
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    outline: none;
+    padding: 0;
+    caret-color: var(--terracotta);
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .cell.active-word input {
+    background: #FFF9ED;
+    border-color: var(--ochre);
+  }
+
+  .cell input:focus {
+    background: #FDECE7;
+    border-color: var(--terracotta);
+    border-width: 2px;
+  }
+
+  .cell-num {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--pine);
+    pointer-events: none;
+    z-index: 2;
+    line-height: 1;
+  }
+
+  .clues-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .clue-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .clue-box h2 {
+    font-family: Georgia, Cambria, serif;
+    font-size: 16px;
+    margin: 0 0 10px;
+    color: var(--pine);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .clue-box h2 span.dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--terracotta);
+  }
+
+  .clue-box h2 span.dot.down {
+    background: var(--ochre);
+  }
+
+  .clue-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .clue-item {
+    display: flex;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.12s ease;
+  }
+
+  .clue-item:hover { background: var(--tint); }
+
+  .clue-item.active {
+    background: var(--ochre-soft);
+    border-color: var(--ochre);
+    font-weight: 600;
+  }
+
+  .clue-item.solved {
+    color: var(--sage);
+    text-decoration: line-through;
+    opacity: 0.78;
+  }
+
+  .clue-num {
+    font-weight: 700;
+    color: var(--terracotta);
+    min-width: 18px;
+  }
+
+  .hint-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .cell {
+      width: clamp(22px, 7.2vw, 34px);
+      height: clamp(22px, 7.2vw, 34px);
+    }
+    .cell input { font-size: 14px; }
+  }
+
+  @media print {
+    body { background: #FFFFFF; }
+    .toolbar, .progress-wrap, .active-clue-bar, .toast, .hint-note, .stats { display: none !important; }
+    header { background: #FFFFFF; color: #000000; border: 1px solid #999; padding: 12px 16px; }
+    .kicker, .subtitle { color: #333; }
+    .layout { grid-template-columns: 1fr; }
+    .board-card, .clue-box { border: 1px solid #999; break-inside: avoid; }
+    .cell input { border-color: #333 !important; background: #FFF !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <div class="kicker">Химия и сельское хозяйство</div>
+      <h1>Кроссворд: нитраты в продуктах</h1>
+      <p class="subtitle">10 простых вопросов для 8–10 классов по новой презентации</p>
+    </div>
+    <div class="stats">
+      <div class="stat-pill">
+        <span class="val" id="solvedCount">0/10</span>
+        <span class="lbl">Слов решено</span>
+      </div>
+      <div class="stat-pill">
+        <span class="val" id="timerDisplay">00:00</span>
+        <span class="lbl">Время</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="progress-wrap" aria-label="Прогресс решения">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" class="primary" id="btnCheck">Проверить ответы</button>
+    <button type="button" id="btnHint">Подсказка (буква)</button>
+    <button type="button" id="btnReveal">Показать всё</button>
+    <button type="button" id="btnReset">Сбросить</button>
+    <button type="button" class="secondary" id="btnPrint">Печать</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="active-clue-bar" id="activeClueBar">
+    <strong>Выберите вопрос</strong> или кликните по любой клетке, чтобы начать ввод.
+  </div>
+
+  <div class="layout">
+    <div class="board-card">
+      <div class="grid" id="grid"></div>
+      <div class="hint-note">Повторный клик по клетке переключает направление (по горизонтали / по вертикали). Поддерживаются стрелки и Backspace.</div>
+    </div>
+
+    <div class="clues-panel">
+      <div class="clue-box">
+        <h2><span class="dot"></span> По горизонтали</h2>
+        <ul class="clue-list" id="cluesAcross"></ul>
+      </div>
+      <div class="clue-box">
+        <h2><span class="dot down"></span> По вертикали</h2>
+        <ul class="clue-list" id="cluesDown"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PUZZLE = {
+  rows: 11,
+  cols: 11,
+  words: [
+    { num: 1, answer: "НИТРАТЫ", clue: "Обычные соли азотной кислоты, нужные растениям для роста", row: 0, col: 3, dir: "D" },
+    { num: 2, answer: "ЛИМОН", clue: "В нём есть витамин C, который защищает от вредных нитритов", row: 0, col: 6, dir: "D" },
+    { num: 3, answer: "КОЧЕРЫЖКА", clue: "Часть капусты, где прячется больше всего нитратов", row: 0, col: 10, dir: "D" },
+    { num: 4, answer: "НИТРИТЫ", clue: "Вредные вещества, в которые нитраты превращаются в организме", row: 1, col: 2, dir: "A" },
+    { num: 5, answer: "СВЕКЛА", clue: "Корнеплод с самой высокой нормой среди овощей (1400 мг/кг)", row: 3, col: 0, dir: "D" },
+    { num: 6, answer: "СОЛНЦЕ", clue: "Без него растение хуже перерабатывает нитраты в белки", row: 3, col: 5, dir: "A" },
+    { num: 7, answer: "ВОДА", clue: "В ней нитраты отлично растворяются — поэтому замачивание помогает", row: 4, col: 0, dir: "A" },
+    { num: 8, answer: "АЗОТ", clue: "Главный элемент для роста листьев и стеблей", row: 7, col: 4, dir: "D" },
+    { num: 9, answer: "АРБУЗ", clue: "Крупный плод со строгой нормой (всего 60 мг/кг)", row: 8, col: 0, dir: "A" },
+    { num: 10, answer: "СЕЛИТРА", clue: "Так на даче и в магазинах называют удобрения с нитратами", row: 10, col: 0, dir: "A" }
+  ]
+};
+
+const gridEl = document.getElementById("grid");
+const cluesAcrossEl = document.getElementById("cluesAcross");
+const cluesDownEl = document.getElementById("cluesDown");
+const activeClueBar = document.getElementById("activeClueBar");
+const solvedCountEl = document.getElementById("solvedCount");
+const progressBarEl = document.getElementById("progressBar");
+const timerEl = document.getElementById("timerDisplay");
+const toastEl = document.getElementById("toast");
+
+const cellMeta = Array.from({ length: PUZZLE.rows }, () => Array.from({ length: PUZZLE.cols }, () => null));
+const inputs = {};
+const cellDivs = {};
+let activeWord = null;
+let selectedPos = null;
+let timerSec = 0;
+let timerId = null;
+
+function key(r, c) { return r + "," + c; }
+
+function normalizeChar(ch) {
+  return (ch || "").toUpperCase().replace("Ё", "Е").replace(/[^А-Я]/g, "");
+}
+
+function showToast(msg, isError) {
+  toastEl.textContent = msg;
+  toastEl.className = "toast show" + (isError ? " error" : "");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { toastEl.classList.remove("show"); }, 4500);
+}
+
+function startTimer() {
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(() => {
+    timerSec++;
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    timerEl.textContent = m + ":" + s;
+  }, 1000);
+}
+
+function buildData() {
+  PUZZLE.words.forEach((w, wIdx) => {
+    const dr = w.dir === "D" ? 1 : 0;
+    const dc = w.dir === "A" ? 1 : 0;
+    for (let i = 0; i < w.answer.length; i++) {
+      const r = w.row + dr * i;
+      const c = w.col + dc * i;
+      if (!cellMeta[r][c]) {
+        cellMeta[r][c] = { char: w.answer[i], num: null, words: [] };
+      }
+      if (i === 0) cellMeta[r][c].num = w.num;
+      cellMeta[r][c].words.push(wIdx);
+    }
+  });
+}
+
+function renderBoard() {
+  gridEl.style.gridTemplateColumns = `repeat(${PUZZLE.cols}, auto)`;
+  gridEl.innerHTML = "";
+  for (let r = 0; r < PUZZLE.rows; r++) {
+    for (let c = 0; c < PUZZLE.cols; c++) {
+      const meta = cellMeta[r][c];
+      const div = document.createElement("div");
+      if (!meta) {
+        div.className = "cell empty";
+        gridEl.appendChild(div);
+        continue;
+      }
+      div.className = "cell";
+      if (meta.num !== null) {
+        const num = document.createElement("span");
+        num.className = "cell-num";
+        num.textContent = meta.num;
+        div.appendChild(num);
+      }
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 1;
+      inp.setAttribute("aria-label", `Строка ${r + 1}, столбец ${c + 1}`);
+      inp.dataset.r = r;
+      inp.dataset.c = c;
+      inp.addEventListener("focus", () => onCellSelect(r, c, false));
+      inp.addEventListener("click", () => onCellSelect(r, c, true));
+      inp.addEventListener("input", (e) => onCellInput(r, c, e));
+      inp.addEventListener("keydown", (e) => onCellKeyDown(r, c, e));
+      div.appendChild(inp);
+      gridEl.appendChild(div);
+      inputs[key(r, c)] = inp;
+      cellDivs[key(r, c)] = div;
+    }
+  }
+}
+
+function renderClues() {
+  cluesAcrossEl.innerHTML = "";
+  cluesDownEl.innerHTML = "";
+  PUZZLE.words.forEach((w, idx) => {
+    const li = document.createElement("li");
+    li.className = "clue-item";
+    li.dataset.idx = idx;
+    li.innerHTML = `<span class="clue-num">${w.num}.</span><span>${w.clue} (${w.answer.length} букв)</span>`;
+    li.addEventListener("click", () => {
+      activeWord = idx;
+      highlight();
+      const inp = inputs[key(w.row, w.col)];
+      if (inp) inp.focus();
+    });
+    if (w.dir === "A") cluesAcrossEl.appendChild(li);
+    else cluesDownEl.appendChild(li);
+  });
+}
+
+function onCellSelect(r, c, toggle) {
+  const meta = cellMeta[r][c];
+  if (!meta) return;
+  const sameCell = selectedPos && selectedPos.r === r && selectedPos.c === c;
+  selectedPos = { r, c };
+  if (toggle && sameCell && meta.words.length > 1) {
+    const curPos = meta.words.indexOf(activeWord);
+    activeWord = meta.words[(curPos + 1) % meta.words.length];
+  } else if (activeWord === null || !meta.words.includes(activeWord)) {
+    activeWord = meta.words[0];
+  }
+  highlight();
+}
+
+function highlight() {
+  Object.values(cellDivs).forEach(d => d.classList.remove("active-word"));
+  document.querySelectorAll(".clue-item").forEach(el => el.classList.remove("active"));
+  if (activeWord === null) return;
+  const w = PUZZLE.words[activeWord];
+  const dr = w.dir === "D" ? 1 : 0;
+  const dc = w.dir === "A" ? 1 : 0;
+  for (let i = 0; i < w.answer.length; i++) {
+    const d = cellDivs[key(w.row + dr * i, w.col + dc * i)];
+    if (d) d.classList.add("active-word");
+  }
+  const li = document.querySelector(`.clue-item[data-idx="${activeWord}"]`);
+  if (li) li.classList.add("active");
+  const dirLabel = w.dir === "A" ? "по горизонтали" : "по вертикали";
+  activeClueBar.innerHTML = `<strong>${w.num} ${dirLabel}:</strong> <span>${w.clue} (${w.answer.length} б.)</span>`;
+}
+
+function moveInWord(r, c, step) {
+  if (activeWord === null) return;
+  const w = PUZZLE.words[activeWord];
+  const dr = w.dir === "D" ? 1 : 0;
+  const dc = w.dir === "A" ? 1 : 0;
+  const nr = r + dr * step;
+  const nc = c + dc * step;
+  const inp = inputs[key(nr, nc)];
+  if (inp) inp.focus();
+}
+
+function onCellInput(r, c, e) {
+  const inp = inputs[key(r, c)];
+  const val = normalizeChar(inp.value).slice(-1);
+  inp.value = val;
+  cellDivs[key(r, c)].classList.remove("correct", "wrong");
+  if (val) moveInWord(r, c, 1);
+  updateProgress();
+}
+
+function onCellKeyDown(r, c, e) {
+  if (e.key === "Backspace" && !inputs[key(r, c)].value) {
+    e.preventDefault();
+    moveInWord(r, c, -1);
+    return;
+  }
+  if (e.key === "ArrowRight") {
+    const next = inputs[key(r, c + 1)];
+    if (next) { e.preventDefault(); next.focus(); }
+  } else if (e.key === "ArrowLeft") {
+    const next = inputs[key(r, c - 1)];
+    if (next) { e.preventDefault(); next.focus(); }
+  } else if (e.key === "ArrowDown") {
+    const next = inputs[key(r + 1, c)];
+    if (next) { e.preventDefault(); next.focus(); }
+  } else if (e.key === "ArrowUp") {
+    const next = inputs[key(r - 1, c)];
+    if (next) { e.preventDefault(); next.focus(); }
+  }
+}
+
+function updateProgress() {
+  let solved = 0;
+  PUZZLE.words.forEach((w, idx) => {
+    const dr = w.dir === "D" ? 1 : 0;
+    const dc = w.dir === "A" ? 1 : 0;
+    let ok = true;
+    for (let i = 0; i < w.answer.length; i++) {
+      const inp = inputs[key(w.row + dr * i, w.col + dc * i)];
+      if (!inp || normalizeChar(inp.value) !== w.answer[i]) {
+        ok = false;
+        break;
+      }
+    }
+    const li = document.querySelector(`.clue-item[data-idx="${idx}"]`);
+    if (li) li.classList.toggle("solved", ok);
+    if (ok) solved++;
+  });
+  solvedCountEl.textContent = `${solved}/${PUZZLE.words.length}`;
+  progressBarEl.style.width = `${(solved / PUZZLE.words.length) * 100}%`;
+  return solved;
+}
+
+document.getElementById("btnCheck").addEventListener("click", () => {
+  let right = 0, wrong = 0, empty = 0;
+  Object.keys(inputs).forEach(k => {
+    const [r, c] = k.split(",").map(Number);
+    const val = normalizeChar(inputs[k].value);
+    const div = cellDivs[k];
+    div.classList.remove("correct", "wrong");
+    if (!val) {
+      empty++;
+    } else if (val === cellMeta[r][c].char) {
+      div.classList.add("correct");
+      right++;
+    } else {
+      div.classList.add("wrong");
+      wrong++;
+    }
+  });
+  const solved = updateProgress();
+  if (solved === PUZZLE.words.length && wrong === 0) {
+    if (timerId) clearInterval(timerId);
+    showToast(`Отлично! Весь кроссворд решён верно за ${timerEl.textContent}.`, false);
+  } else if (wrong > 0) {
+    showToast(`Проверено: верно ${right}, ошибок ${wrong}, пустых клеток ${empty}.`, true);
+  } else {
+    showToast(`Пока без ошибок! Верных букв: ${right}, осталось заполнить: ${empty}.`, false);
+  }
+});
+
+document.getElementById("btnHint").addEventListener("click", () => {
+  let target = selectedPos;
+  if (!target || !cellMeta[target.r][target.c]) {
+    if (activeWord === null) activeWord = 0;
+    const w = PUZZLE.words[activeWord];
+    target = { r: w.row, c: w.col };
+  }
+  const { r, c } = target;
+  const k = key(r, c);
+  inputs[k].value = cellMeta[r][c].char;
+  cellDivs[k].classList.remove("wrong");
+  cellDivs[k].classList.add("correct");
+  updateProgress();
+  showToast("Открыта буква в выбранной клетке.", false);
+});
+
+document.getElementById("btnReveal").addEventListener("click", () => {
+  Object.keys(inputs).forEach(k => {
+    const [r, c] = k.split(",").map(Number);
+    inputs[k].value = cellMeta[r][c].char;
+    cellDivs[k].classList.remove("wrong");
+    cellDivs[k].classList.add("correct");
+  });
+  updateProgress();
+  if (timerId) clearInterval(timerId);
+  showToast("Показаны все правильные ответы.", false);
+});
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  Object.keys(inputs).forEach(k => {
+    inputs[k].value = "";
+    cellDivs[k].classList.remove("correct", "wrong");
+  });
+  timerSec = 0;
+  timerEl.textContent = "00:00";
+  startTimer();
+  updateProgress();
+  showToast("Кроссворд очищен. Можно начать заново.", false);
+});
+
+document.getElementById("btnPrint").addEventListener("click", () => {
+  window.print();
+});
+
+buildData();
+renderBoard();
+renderClues();
+updateProgress();
+activeWord = 0;
+highlight();
+startTimer();
+</script>
+</body>
+</html>
